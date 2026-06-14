@@ -4,6 +4,7 @@ import AppHeader from './components/AppHeader.vue'
 import FilterPanel from './components/FilterPanel.vue'
 import ItemBoard from './components/ItemBoard.vue'
 import ItemDetail from './components/ItemDetail.vue'
+import FavoritesPanel from './components/FavoritesPanel.vue'
 import Leaderboard from './components/Leaderboard.vue'
 import PublishForm from './components/PublishForm.vue'
 import StatsStrip from './components/StatsStrip.vue'
@@ -19,7 +20,10 @@ const {
   getOwner,
   getItemAverageRating,
   leaderboard,
-  marketStats
+  marketStats,
+  isFavorited,
+  toggleFavorite,
+  favoriteItems
 } = useMarketplace()
 
 const filters = ref({ ...DEFAULT_FILTERS })
@@ -75,7 +79,9 @@ function handleCreateItem(payload) {
           :selected-item-id="selectedItem?.id"
           :get-owner="getOwner"
           :get-rating="getItemAverageRating"
+          :is-favorited="isFavorited"
           @select="selectItem"
+          @toggle-favorite="toggleFavorite"
         />
       </section>
 
@@ -87,6 +93,13 @@ function handleCreateItem(payload) {
             @click="activePanel = 'detail'"
           >
             物品详情
+          </button>
+          <button
+            type="button"
+            :class="{ active: activePanel === 'favorites' }"
+            @click="activePanel = 'favorites'"
+          >
+            我的收藏
           </button>
           <button
             type="button"
@@ -110,8 +123,18 @@ function handleCreateItem(payload) {
           :owner="selectedItem ? getOwner(selectedItem.ownerId) : null"
           :average-rating="selectedItem ? getItemAverageRating(selectedItem.id) : 0"
           :villagers="villagers"
+          :favorited="selectedItem ? isFavorited(selectedItem.id) : false"
           @status-change="updateItemStatus"
           @review="addReview"
+          @toggle-favorite="toggleFavorite"
+        />
+        <FavoritesPanel
+          v-else-if="activePanel === 'favorites'"
+          :items="favoriteItems"
+          :get-owner="getOwner"
+          :get-rating="getItemAverageRating"
+          @toggle-favorite="toggleFavorite"
+          @select="selectItem"
         />
         <PublishForm
           v-else-if="activePanel === 'publish'"

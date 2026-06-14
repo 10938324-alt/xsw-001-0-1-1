@@ -19,10 +19,14 @@ const props = defineProps({
   villagers: {
     type: Array,
     required: true
+  },
+  favorited: {
+    type: Boolean,
+    default: false
   }
 })
 
-const emit = defineEmits(['status-change', 'review'])
+const emit = defineEmits(['status-change', 'review', 'toggle-favorite'])
 
 const reviewerId = ref('')
 const rating = ref(5)
@@ -76,7 +80,16 @@ function submitReview() {
           <p class="eyebrow">{{ item.village }} · {{ item.category }}</p>
           <h2>{{ item.name }}</h2>
         </div>
-        <span class="status-pill" :class="{ traded: item.status === '已换出' }">{{ item.status }}</span>
+        <div class="detail-heading-actions">
+          <button
+            type="button"
+            class="fav-btn"
+            :class="{ active: favorited }"
+            :aria-label="favorited ? '取消收藏' : '收藏'"
+            @click="emit('toggle-favorite', item.id)"
+          >♥</button>
+          <span class="status-pill" :class="{ traded: item.status === '已换出' }">{{ item.status }}</span>
+        </div>
       </div>
 
       <p class="detail-description">{{ item.description }}</p>

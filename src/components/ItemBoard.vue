@@ -17,10 +17,14 @@ defineProps({
   getRating: {
     type: Function,
     required: true
+  },
+  isFavorited: {
+    type: Function,
+    required: true
   }
 })
 
-defineEmits(['select'])
+defineEmits(['select', 'toggle-favorite'])
 </script>
 
 <template>
@@ -32,7 +36,9 @@ defineEmits(['select'])
       :owner="getOwner(item.ownerId)"
       :rating="getRating(item.id)"
       :selected="item.id === selectedItemId"
+      :favorited="isFavorited(item.id)"
       @click="$emit('select', item.id)"
+      @toggle-favorite="$emit('toggle-favorite', $event)"
     />
     <div v-if="items.length === 0" class="empty-state">
       <strong>暂时没找到合适的旧物</strong>

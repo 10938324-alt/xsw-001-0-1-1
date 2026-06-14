@@ -17,8 +17,14 @@ defineProps({
   selected: {
     type: Boolean,
     default: false
+  },
+  favorited: {
+    type: Boolean,
+    default: false
   }
 })
+
+defineEmits(['select', 'toggle-favorite'])
 </script>
 
 <template>
@@ -30,7 +36,16 @@ defineProps({
     <div class="item-card-body">
       <div class="card-title-row">
         <h2>{{ item.name }}</h2>
-        <span class="status-pill" :class="{ traded: item.status === '已换出' }">{{ item.status }}</span>
+        <div class="card-actions">
+          <button
+            type="button"
+            class="fav-btn"
+            :class="{ active: favorited }"
+            :aria-label="favorited ? '取消收藏' : '收藏'"
+            @click.stop="$emit('toggle-favorite', item.id)"
+          >♥</button>
+          <span class="status-pill" :class="{ traded: item.status === '已换出' }">{{ item.status }}</span>
+        </div>
       </div>
       <p>{{ item.description }}</p>
       <div class="meta-line">

@@ -12,14 +12,16 @@ export function useMarketplace() {
   const items = ref(initialState.items)
   const villagers = ref(initialState.villagers)
   const reviews = ref(initialState.reviews)
+  const favorites = ref(initialState.favorites)
 
   watch(
-    [items, villagers, reviews],
+    [items, villagers, reviews, favorites],
     () => {
       saveState({
         items: items.value,
         villagers: villagers.value,
-        reviews: reviews.value
+        reviews: reviews.value,
+        favorites: favorites.value
       })
     },
     { deep: true }
@@ -111,17 +113,39 @@ export function useMarketplace() {
     })
   }
 
+  function isFavorited(itemId) {
+    return favorites.value.includes(itemId)
+  }
+
+  function toggleFavorite(itemId) {
+    if (favorites.value.includes(itemId)) {
+      favorites.value = favorites.value.filter((id) => id !== itemId)
+    } else {
+      favorites.value = [itemId, ...favorites.value]
+    }
+  }
+
+  const favoriteItems = computed(() =>
+    favorites.value
+      .map((id) => items.value.find((item) => item.id === id))
+      .filter(Boolean)
+  )
+
   return {
     items,
     villagers,
     reviews,
+    favorites,
     addItem,
     addReview,
     updateItemStatus,
     getOwner,
     getItemAverageRating,
     leaderboard,
-    marketStats
+    marketStats,
+    isFavorited,
+    toggleFavorite,
+    favoriteItems
   }
 }
 
